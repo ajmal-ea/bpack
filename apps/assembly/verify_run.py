@@ -82,6 +82,8 @@ ENTRYPOINT ["/app/entry"]
         entry, = json.load(archive.extractfile("manifest.json"))
         with tarfile.open(fileobj=archive.extractfile(entry["Layers"][-1])) as layer:
             assert "src/.wh.input" in layer.getnames()
+    recipe.write_text("FROM local-base\nRUN find /etc/alpine-release -mtime +1 | grep -q .\n")
+    build("-t", "mtime")
     previous = output.read_bytes()
     recipe.write_text("FROM local-base\nRUN exit 17\n")
     assert b"exit status 17" in build(*first, fail=True)
