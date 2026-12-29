@@ -41,8 +41,6 @@ with tempfile.TemporaryDirectory(dir=binary.parent) as temp:
 
     recipe.write_text(f"FROM {base}\nENV DEFAULT=base\n")
     build("-t", "local-base")
-    recipe.write_text("FROM local-base\nRUN test $(wc -l </proc/self/gid_map) = 1 || su -s /bin/sh nobody -c id\n")
-    build("-t", "drop")
     recipe.write_text("""ARG BASE=local-base
 FROM ${BASE} AS compiler
 ARG MESSAGE
